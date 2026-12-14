@@ -8,18 +8,18 @@
   import TagGroup from "$entities/TagGroup";
   import { popupTitle } from "$stores/popup";
 
-  let groupId = $derived<string>(page.params.id);
+  let groupId = $derived<string | null>(page.params.id || null);
   let group = $derived<TagGroup | null>($tagGroups.find(group => group.id === groupId) || null);
 
   $effect(() => {
     if (groupId === 'new') {
-      goto('/features/groups/new/edit', {replaceState: true});
+      goto('/features/groups/new/edit', { replaceState: true });
       return;
     }
 
     if (!group) {
       console.warn(`Group ${groupId} not found.`);
-      goto('/features/groups', {replaceState: true});
+      goto('/features/groups', { replaceState: true });
     } else {
       $popupTitle = `Tag Group: ${group.settings.name}`;
     }

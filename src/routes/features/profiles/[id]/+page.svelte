@@ -9,20 +9,20 @@
   import TaggingProfile from "$entities/TaggingProfile";
   import { popupTitle } from "$stores/popup";
 
-  let profileId = $derived(page.params.id);
-  let profile = $derived<TaggingProfile|null>(
+  let profileId = $derived(page.params.id || null);
+  let profile = $derived<TaggingProfile | null>(
     $taggingProfiles.find(profile => profile.id === profileId) || null
   );
 
   $effect(() => {
     if (profileId === 'new') {
-      goto('/features/profiles/new/edit', {replaceState: true});
+      goto('/features/profiles/new/edit', { replaceState: true });
       return;
     }
 
     if (!profile) {
       console.warn(`Profile ${profileId} not found.`);
-      goto('/features/profiles', {replaceState: true});
+      goto('/features/profiles', { replaceState: true });
     } else {
       $popupTitle = `Tagging Profile: ${profile.settings.name}`;
     }

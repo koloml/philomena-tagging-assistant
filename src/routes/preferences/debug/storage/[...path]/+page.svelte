@@ -5,7 +5,7 @@
   import { popupTitle } from "$stores/popup";
 
   let pathArray = $derived.by<string[]>(() => {
-    const pathString = page.params.path;
+    const pathString = page.params.path || '';
 
     return pathString.length ? pathString.split('/') : [];
   });
@@ -29,7 +29,7 @@
 
   $effect(() => {
     if (!storageName) {
-      goto("/preferences/debug/storage", {replaceState: true});
+      goto("/preferences/debug/storage", { replaceState: true });
     }
 
     $popupTitle = storageName

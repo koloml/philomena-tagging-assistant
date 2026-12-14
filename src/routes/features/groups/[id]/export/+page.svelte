@@ -12,12 +12,12 @@
 
   let isEncodedGroupShown = $state(true);
 
-  const groupId = $derived<string>(page.params.id);
+  const groupId = $derived<string | null>(page.params.id || null);
   const group = $derived<TagGroup | undefined>($tagGroups.find(group => group.id === groupId));
 
   $effect(() => {
     if (!group) {
-      goto('/features/groups', {replaceState: true});
+      goto('/features/groups', { replaceState: true });
     } else {
       $popupTitle = `Export Tag Group: ${group.settings.name}`;
     }
