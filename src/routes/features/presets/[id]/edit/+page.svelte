@@ -35,7 +35,7 @@
     }
 
     if (!targetPreset) {
-      goto('/features/presets');
+      goto('/features/presets', {replaceState: true});
       return;
     }
 

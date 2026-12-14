@@ -6,6 +6,7 @@ import type { TagsFormEventsMap } from "$content/components/events/tags-form-eve
 import type { TagDropdownEvents } from "$content/components/events/tag-dropdown-events";
 import type { PresetBlockEventsMap } from "$content/components/events/preset-block-events";
 import type { TagsListTogglerEventsMap } from "$content/components/events/tags-list-toggler-events";
+import type { DupeReportRowEvents } from "$content/components/events/dupe-report-row-events";
 
 type EventsMapping =
   TaggingProfilePopupEventsMap
@@ -14,7 +15,8 @@ type EventsMapping =
   & TagsFormEventsMap
   & TagDropdownEvents
   & PresetBlockEventsMap
-  & TagsListTogglerEventsMap;
+  & TagsListTogglerEventsMap
+  & DupeReportRowEvents;
 
 type EventCallback<EventDetails> = (event: CustomEvent<EventDetails>) => void;
 export type UnsubscribeFunction = () => void;

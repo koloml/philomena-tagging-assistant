@@ -7,12 +7,12 @@
   import type TagGroup from "$entities/TagGroup";
   import { popupTitle } from "$stores/popup";
 
-  const groupId = $derived<string>(page.params.id);
+  const groupId = $derived<string | null>(page.params.id || null);
   const targetGroup = $derived<TagGroup | undefined>($tagGroups.find(group => group.id === groupId));
 
   $effect(() => {
     if (!targetGroup) {
-      goto('/features/groups');
+      goto('/features/groups', { replaceState: true });
     } else {
       $popupTitle = `Deleting Tag Group: ${targetGroup.settings.name}`;
     }

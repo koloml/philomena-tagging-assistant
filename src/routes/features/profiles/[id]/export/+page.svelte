@@ -19,7 +19,7 @@
 
   $effect(() => {
     if (!profile) {
-      goto('/features/profiles/');
+      goto('/features/profiles', {replaceState: true});
     } else {
       $popupTitle = `Export Tagging Profile: ${profile.settings.name}`;
     }
