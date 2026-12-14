@@ -29,7 +29,7 @@
 
   $effect(() => {
     if (!storageName) {
-      goto("/preferences/debug/storage");
+      goto("/preferences/debug/storage", {replaceState: true});
     }
 
     $popupTitle = storageName

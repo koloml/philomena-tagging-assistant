@@ -14,7 +14,7 @@
 
   $effect(() => {
     if (!targetPreset) {
-      goto('/features/presets');
+      goto('/features/presets', {replaceState: true});
     } else {
       $popupTitle = `Deleting Preset: ${targetPreset.settings.name}`
     }

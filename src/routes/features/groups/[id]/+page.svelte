@@ -13,13 +13,13 @@
 
   $effect(() => {
     if (groupId === 'new') {
-      goto('/features/groups/new/edit');
+      goto('/features/groups/new/edit', {replaceState: true});
       return;
     }
 
     if (!group) {
       console.warn(`Group ${groupId} not found.`);
-      goto('/features/groups');
+      goto('/features/groups', {replaceState: true});
     } else {
       $popupTitle = `Tag Group: ${group.settings.name}`;
     }

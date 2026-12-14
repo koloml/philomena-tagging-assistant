@@ -17,7 +17,7 @@
 
   $effect(() => {
     if (!group) {
-      goto('/features/groups');
+      goto('/features/groups', {replaceState: true});
     } else {
       $popupTitle = `Export Tag Group: ${group.settings.name}`;
     }

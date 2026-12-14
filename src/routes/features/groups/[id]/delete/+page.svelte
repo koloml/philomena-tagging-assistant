@@ -12,7 +12,7 @@
 
   $effect(() => {
     if (!targetGroup) {
-      goto('/features/groups');
+      goto('/features/groups', {replaceState: true});
     } else {
       $popupTitle = `Deleting Tag Group: ${targetGroup.settings.name}`;
     }

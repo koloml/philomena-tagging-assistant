@@ -14,7 +14,7 @@
 
   $effect(() => {
     if (!targetProfile) {
-      goto('/features/profiles');
+      goto('/features/profiles', {replaceState: true});
     } else {
       $popupTitle = `Deleting Tagging Profile: ${targetProfile.settings.name}`
     }

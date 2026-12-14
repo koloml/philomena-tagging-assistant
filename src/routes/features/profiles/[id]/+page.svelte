@@ -16,13 +16,13 @@
 
   $effect(() => {
     if (profileId === 'new') {
-      goto('/features/profiles/new/edit');
+      goto('/features/profiles/new/edit', {replaceState: true});
       return;
     }
 
     if (!profile) {
       console.warn(`Profile ${profileId} not found.`);
-      goto('/features/profiles');
+      goto('/features/profiles', {replaceState: true});
     } else {
       $popupTitle = `Tagging Profile: ${profile.settings.name}`;
     }

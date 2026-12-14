@@ -38,7 +38,7 @@
     }
 
     if (!targetGroup) {
-      goto('/features/groups');
+      goto('/features/groups', {replaceState: true});
       return;
     }
 
