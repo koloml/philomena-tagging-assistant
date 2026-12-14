@@ -40,19 +40,22 @@ export default class DupeReportRow extends BaseComponent {
   }
 
   #extractAndDisplayRatings() {
-    const leftRating = DupeReportRow.#extractRating(this.#leftImage);
-    const rightRating = DupeReportRow.#extractRating(this.#rightImage);
+    const leftRatings = DupeReportRow.#extractRatings(this.#leftImage);
+    const rightRatings = DupeReportRow.#extractRatings(this.#rightImage);
 
-    this.#difference.renderRatings(leftRating, rightRating);
+    this.#difference.renderRatings(leftRatings, rightRatings);
 
-    if (leftRating !== rightRating && leftRating && rightRating) {
-      this.#createRatingFixActions(leftRating, rightRating);
+    const leftRatingsSet = new Set(leftRatings);
+    const rightRatingsSet = new Set(rightRatings);
+
+    if (leftRatingsSet.symmetricDifference(rightRatingsSet).size > 0) {
+      this.#createRatingFixActions(leftRatings, rightRatings);
     }
   }
 
-  #createRatingFixActions(leftRating: string, rightRating: string) {
-    this.#leftImage.createRatingButton(rightRating);
-    this.#rightImage.createRatingButton(leftRating);
+  #createRatingFixActions(leftRatings: string[], rightRatings: string[]) {
+    this.#leftImage.createRatingButton(rightRatings);
+    this.#rightImage.createRatingButton(leftRatings);
   }
 
   #updateActionButtonsDisabled(event: CustomEvent<boolean>) {
@@ -69,7 +72,7 @@ export default class DupeReportRow extends BaseComponent {
     }
   }
 
-  static #extractRating(image: DupeImage): string | null {
-    return image.imageContainer.extractActualTags().find(tagName => ratingTags.includes(tagName)) || null;
+  static #extractRatings(image: DupeImage): string[] {
+    return image.imageContainer.extractActualTags().filter(tagName => ratingTags.includes(tagName)) || [];
   }
 }

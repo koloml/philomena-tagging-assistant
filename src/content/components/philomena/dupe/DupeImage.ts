@@ -9,7 +9,7 @@ export default class DupeImage extends BaseComponent {
   readonly imageContainer: ImageContainer;
   readonly #flexContainer: HTMLElement;
   #actionButton: HTMLButtonElement | null = null;
-  #suggestedRating: string | null = null;
+  #suggestedRating: string[] | null = null;
 
   constructor(container: HTMLElement) {
     super(container);
@@ -35,17 +35,17 @@ export default class DupeImage extends BaseComponent {
     return this.#actionButton;
   }
 
-  createRatingButton(suggestedRating: string): void {
+  createRatingButton(suggestedRatings: string[]): void {
     if (this.#actionButton) {
       this.#actionButton.remove();
     }
 
-    this.#suggestedRating = suggestedRating;
+    this.#suggestedRating = suggestedRatings;
 
     const buttonElement = document.createElement('button');
-    buttonElement.textContent = `Should be ${suggestedRating}`;
+    buttonElement.textContent = `Should be ${suggestedRatings.join(', ')}`;
     buttonElement.addEventListener('click', this.#onClickApplyRating.bind(this));
-    buttonElement.classList.add('button')
+    buttonElement.classList.add('button');
 
     this.#flexContainer.append(buttonElement);
 
@@ -67,7 +67,10 @@ export default class DupeImage extends BaseComponent {
       throw new Error('Missing image ID!');
     }
 
-    if (!this.#suggestedRating || !ratingTags.includes(this.#suggestedRating)) {
+    const ratingsSet = new Set(ratingTags);
+    const suggestedRatingsSet = new Set(this.#suggestedRating || []).intersection(ratingsSet);
+
+    if (!this.#suggestedRating || suggestedRatingsSet.size === 0) {
       throw new Error('Suggested rating is unrecognized as rating tag!');
     }
 
@@ -76,11 +79,16 @@ export default class DupeImage extends BaseComponent {
     actionButton.textContent = `Changing to ${this.#suggestedRating}...`;
 
     const numericImageId = Number.parseInt(imageId);
-    const ratingToAdd = this.#suggestedRating;
 
     DupeImage.#scrapedApi
-      .updateImageTags(numericImageId, tags => tags.difference(new Set(ratingTags)).add(ratingToAdd))
+      .updateImageTags(
+        numericImageId,
+        imageTagsSet => imageTagsSet.difference(ratingsSet).union(suggestedRatingsSet),
+      )
       .then(() => {
+        // For now, there does not appear to be an option to force-refresh the duplicate report, aside from maybe
+        // calling Claim/Unclaim actions programmatically. Maybe I could simulate it by just adding the necessary DOM
+        // for Keep Source/Keep Target buttons, but I will keep it this way for now.
         actionButton.textContent = 'Updated, refresh page';
       })
       .catch(error => {
