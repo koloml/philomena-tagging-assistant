@@ -2,6 +2,8 @@ import { BaseComponent } from "$content/components/base/BaseComponent";
 import DupeDiff from "$content/components/philomena/dupe/DupeDiff";
 import DupeImage from "$content/components/philomena/dupe/DupeImage";
 import { ratingTags } from "$config/tags";
+import { on } from "$content/components/events/comms";
+import { EVENT_TOGGLE_ACTION_BUTTONS } from "$content/components/events/dupe-report-row-events";
 
 export default class DupeReportRow extends BaseComponent {
   readonly #leftImage: DupeImage;
@@ -25,6 +27,9 @@ export default class DupeReportRow extends BaseComponent {
   protected init() {
     this.#extractAndRenderSourcesIcons();
     this.#extractAndDisplayRatings();
+
+    on(this.#leftImage.container, EVENT_TOGGLE_ACTION_BUTTONS, this.#updateActionButtonsDisabled.bind(this));
+    on(this.#rightImage.container, EVENT_TOGGLE_ACTION_BUTTONS, this.#updateActionButtonsDisabled.bind(this));
   }
 
   #extractAndRenderSourcesIcons() {
@@ -35,13 +40,39 @@ export default class DupeReportRow extends BaseComponent {
   }
 
   #extractAndDisplayRatings() {
-    this.#difference.renderRatings(
-      DupeReportRow.#extractRating(this.#leftImage),
-      DupeReportRow.#extractRating(this.#rightImage),
-    );
+    const leftRatings = DupeReportRow.#extractRatings(this.#leftImage);
+    const rightRatings = DupeReportRow.#extractRatings(this.#rightImage);
+
+    this.#difference.renderRatings(leftRatings, rightRatings);
+
+    const leftRatingsSet = new Set(leftRatings);
+    const rightRatingsSet = new Set(rightRatings);
+
+    if (leftRatingsSet.symmetricDifference(rightRatingsSet).size > 0) {
+      this.#createRatingFixActions(leftRatings, rightRatings);
+    }
   }
 
-  static #extractRating(image: DupeImage): string | null {
-    return image.imageContainer.extractActualTags().find(tagName => ratingTags.includes(tagName)) || null;
+  #createRatingFixActions(leftRatings: string[], rightRatings: string[]) {
+    this.#leftImage.createRatingButton(rightRatings);
+    this.#rightImage.createRatingButton(leftRatings);
+  }
+
+  #updateActionButtonsDisabled(event: CustomEvent<boolean>) {
+    const shouldBeDisabled = event.detail;
+
+    event.stopPropagation();
+
+    for (const maybeButtonElement of [this.#leftImage.actionButton, this.#rightImage.actionButton]) {
+      if (!maybeButtonElement) {
+        continue;
+      }
+
+      maybeButtonElement.disabled = shouldBeDisabled;
+    }
+  }
+
+  static #extractRatings(image: DupeImage): string[] {
+    return image.imageContainer.extractActualTags().filter(tagName => ratingTags.includes(tagName)) || [];
   }
 }

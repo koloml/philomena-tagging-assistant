@@ -39,7 +39,7 @@ export default class DupeDiff extends BaseComponent {
     this.#sourcesLine.append(sourceIconsContainer);
   }
 
-  renderRatings(leftRating: string | null, rightRating: string | null) {
+  renderRatings(leftRatings: string[], rightRatings: string[]) {
     if (!this.#ratingsLine) {
       return;
     }
@@ -48,13 +48,17 @@ export default class DupeDiff extends BaseComponent {
       childElement.remove();
     }
 
-    if (leftRating === rightRating) {
+    const leftRatingsSet = new Set(leftRatings);
+    const rightRatingsSet = new Set(rightRatings);
+
+    // If no differences in ratings are present, then nothing needs to be done
+    if (leftRatingsSet.symmetricDifference(rightRatingsSet).size === 0) {
       return;
     }
 
     const ratingDifference = document.createElement('span');
     ratingDifference.classList.add('ratings-difference');
-    ratingDifference.textContent = `(${leftRating || '(none)'} vs ${rightRating || '(none)'})`;
+    ratingDifference.textContent = `(${leftRatings.join(', ') || '(none)'} vs ${rightRatings.join(', ') || '(none)'})`;
 
     this.#ratingsLine.append(ratingDifference);
   }
