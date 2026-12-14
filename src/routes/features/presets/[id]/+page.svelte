@@ -15,13 +15,13 @@
 
   $effect(() => {
     if (presetId === 'new') {
-      goto(`/features/presets/new/edit`);
+      goto(`/features/presets/new/edit`, {replaceState: true});
       return;
     }
 
     if (!preset) {
       console.warn(`Preset ${presetId} not found.`);
-      goto('/features/presets');
+      goto('/features/presets', {replaceState: true});
     } else {
       $popupTitle = `Preset: ${preset.settings.name}`;
     }

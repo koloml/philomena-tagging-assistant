@@ -32,7 +32,7 @@
     }
 
     if (!targetProfile) {
-      goto('/features/profiles');
+      goto('/features/profiles', {replaceState: true});
       return;
     }
 
